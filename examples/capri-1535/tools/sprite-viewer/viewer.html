@@ -65,9 +65,17 @@ input{order:6;flex-basis:100%;height:22px}
 header a{padding:0 8px;border-color:transparent;font-size:16px}
 header a[aria-current]{color:var(--selected);border-color:currentColor}
 @media(max-width:360px){.brand svg{display:none}}
+.wide .stage:before{padding-top:56.25%}
+.wide nav canvas,.wide #strip canvas{width:100%;height:auto;border-radius:4px}
+.wide nav button{min-width:0;flex-direction:column;gap:4px;padding:5px}
+.wide #strip button{min-width:74px}
+.wide #strip{overflow-x:auto}
+@media(max-width:520px){header a{padding:0 6px;font-size:15px}.brand{gap:4px}.wide nav button{font-size:13px;padding:3px}.wide #strip button{min-width:52px}}
+@media(max-width:385px){.brand svg{display:none}}
+@media(max-width:340px){.brand{font-size:16px}header a{padding:0 4px}}
 </style>
 <main>
-<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19Q9 14 15 19T33 19M3 25Q9 20 15 25T33 25M3 31Q9 26 15 31T33 31M9 15a9 9 0 0 1 18 0"/></svg>Fondale</div><small id="mast">Capri · 1535</small><div style="display:flex"><a href="#personaggi">Personaggi</a><a href="#oggetti">Oggetti</a></div></header>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19Q9 14 15 19T33 19M3 25Q9 20 15 25T33 25M3 31Q9 26 15 31T33 31M9 15a9 9 0 0 1 18 0"/></svg>Fondale</div><small id="mast">Capri · 1535</small><div style="display:flex"><a href="#personaggi">Personaggi</a><a href="#oggetti">Oggetti</a><a href="#scenari">Scenari</a></div></header>
 <nav aria-label="Personaggi"></nav>
 <section>
 <div class="stage"><canvas id="scene" aria-label="Anteprima animata"></canvas></div>
@@ -87,18 +95,26 @@ header a[aria-current]{color:var(--selected);border-color:currentColor}
 </main>
 <script>
 /*STUDIES*/
+/*SCENERY*/
 const $=s=>document.querySelector(s);
 const assets=/*ASSETS*/;
 window.onhashchange=()=>location.reload();
 (async()=>{
-const objects=location.hash==='#oggetti';
-$('header a[href="'+(objects?'#oggetti':'#personaggi')+'"]').setAttribute('aria-current','page');
+const objects=location.hash==='#oggetti',wide=location.hash==='#scenari';
+$('header a[href="'+(wide?'#scenari':objects?'#oggetti':'#personaggi')+'"]').setAttribute('aria-current','page');
 if(objects){
  $('aside small').textContent='Oggetto · Studio';
  $('nav').setAttribute('aria-label','Oggetti');
 }
-const people=objects?await objectStudies(assets.objects):assets.people;
-const backgrounds=objects?[]:assets.backgrounds;
+if(wide){
+ document.body.classList.add('wide');$('nav').setAttribute('aria-label','Scenari');
+ $('aside small').textContent='Scenario';$('#modes').previousElementSibling.textContent='Inquadratura';
+ $('.stats').innerHTML='<div class="row">Fotogrammi <b id="cell"></b></div><div class="row">Durata <b id="duration"></b></div>';
+ $('#export').textContent='Scarica fotogramma PNG';
+ $('#export').onclick=()=>{$('#export').href=stage.toDataURL();$('#export').download=person().name+'-'+frame+'.png'};
+}
+const people=wide?await sceneryStudio(assets):objects?await objectStudies(assets.objects):assets.people;
+const backgrounds=wide||objects?[]:assets.backgrounds;
 const stage=$('#scene'),ctx=stage.getContext('2d');
 const img=url=>{const el=new Image();el.src=url;el.onload=draw;return el};
 let who=0,role=1,mode=0,frame=0,fps=8,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
@@ -107,6 +123,12 @@ function button(text,action){const b=document.createElement('button');b.textCont
 function mark(group,i){[...$(group).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 const bg=backgrounds.map(img);
 for(const [i,p] of people.entries()){
+ if(wide){
+  p.clips=[{count:1,fps:24},{count:p.count,fps:24}];
+  const b=button(p.name,()=>{who=i;load()}),portrait=document.createElement('canvas');
+  portrait.width=320;portrait.height=180;p.render(portrait,0,0);
+  b.prepend(portrait);$('nav').append(b);continue;
+ }
  p.clips.forEach(c=>c.image=img(c.url));
  const b=button(p.name,()=>{who=i;role=Math.min(role,p.clips.length-1);load()});
  const portrait=document.createElement('canvas');portrait.width=portrait.height=96;
@@ -117,6 +139,7 @@ for(const [i,p] of people.entries()){
 }
 function grid(w,h){for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){ctx.fillStyle=((x+y)/24)%2?'#314150':'#3b4e5e';ctx.fillRect(x,y,24,24)}}
 function draw(){
+ if(wide)return person().render(stage,frame,mode);
  const p=person(),c=clip(),w=stage.width,h=stage.height;
  if(objects){
    const z=Math.min(w/p.w,h/p.h);
@@ -138,8 +161,8 @@ function draw(){
 function seek(i){
  frame=(i+clip().count)%clip().count;
  $('output').textContent=String(frame+1).padStart(2,'0')+' / '+clip().count;
- $('input').value=frame;mark('#strip',frame);
- const strip=$('#strip'),b=strip.children[frame];
+ $('input').value=frame;const k=wide?Math.floor(frame*$('#strip').children.length/clip().count):frame;mark('#strip',k);
+ const strip=$('#strip'),b=strip.children[k];
  if(b){const left=b.offsetLeft-strip.children[0].offsetLeft;if(left<strip.scrollLeft||left+b.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=left}
  draw()
 }
@@ -147,7 +170,20 @@ function run(on){playing=on;last=0;$('#play').innerHTML='<svg width="20" height=
 function pauseAt(i){run(false);seek(i)}
 function speed(n){fps=n;last=0;$('select').value=n;$('#duration').textContent=(clip().count/fps).toLocaleString('it',{maximumFractionDigits:2})+' s'}
 function load(){
- const p=person(),c=clip();$('h1').textContent=p.name;$('#location').textContent=objects?p.action:['Porto di Capri','Chiostro','Barca alla deriva'][p.scene]+(role===2?' · Passo sul posto':'');
+ const p=person(),c=clip();
+ if(wide){
+  $('h1').textContent=p.title;$('#location').textContent=p.action;$('#cell').textContent=c.count;
+  $('#roles').replaceChildren(...['Fermo',who<2?'Onde':'Azione'].map((m,i)=>button(m,()=>{role=i;load()})));
+  const n=Math.min(10,c.count);
+  $('#strip').replaceChildren(...Array.from({length:n},(_,i)=>{
+    const f=Math.ceil(i*c.count/n),b=button(String(f+1),()=>pauseAt(f)),t=document.createElement('canvas');
+    t.width=160;t.height=90;p.render(t,f,mode);b.prepend(t);return b
+  }));
+  mark('nav',who);mark('#roles',role);mark('#modes',mode);
+  $('input').max=c.count-1;speed(c.fps);seek(0);run(playing);
+  return;
+ }
+ $('h1').textContent=p.name;$('#location').textContent=objects?p.action:['Porto di Capri','Chiostro','Barca alla deriva'][p.scene]+(role===2?' · Passo sul posto':'');
  $('#cell').textContent=p.w+' × '+p.h+' px';$('#anchor').textContent=p.x+', '+p.y;
  $('#export').href=c.url;$('#export').download=p.id+'-'+c.role+'.png';
  $('#roles').replaceChildren(...p.clips.map((_,i)=>button(objects?['Fermo','In uso'][i]:['Riposo','Dialogo','Passo'][i],()=>{role=i;load()})));
@@ -161,11 +197,13 @@ function load(){
 }
 for(const n of [2,4,8,12,16,24])$('select').add(new Option(n+' fps',n));
 $('select').onchange=e=>speed(+e.target.value);
-[objects?'Studio':'Scena','Griglia'].forEach((m,i)=>$('#modes').append(button(m,()=>{mode=i;mark('#modes',i);draw()})));
+(wide?['Intera','Dettaglio']:[objects?'Studio':'Scena','Griglia']).forEach((m,i)=>$('#modes').append(button(m,()=>{mode=i;mark('#modes',i);
+ if(wide){const list=$('#strip').children;[...list].forEach((el,j)=>person().render(el.firstChild,Math.ceil(j*clip().count/list.length),mode))}
+ draw()})));
 $('#prev').onclick=()=>pauseAt(frame-1);$('#next').onclick=()=>pauseAt(frame+1);
 $('#play').onclick=()=>run(!playing);$('input').oninput=e=>pauseAt(+e.target.value);
 document.onkeydown=e=>{if(e.target.matches('input,select,button,a'))return;if(e.code==='Space'){e.preventDefault();run(!playing)}if(e.key==='ArrowRight'||e.key==='ArrowLeft')pauseAt(frame+(e.key==='ArrowRight'?1:-1))};
-new ResizeObserver(()=>{stage.width=stage.clientWidth*devicePixelRatio;stage.height=stage.clientHeight*devicePixelRatio;draw()}).observe(stage.parentNode);
+new ResizeObserver(()=>{stage.width=wide?1280:stage.clientWidth*devicePixelRatio;stage.height=wide?720:stage.clientHeight*devicePixelRatio;draw()}).observe(stage.parentNode);
 function tick(t){if(playing&&clip().count>1){if(!last)last=t;const n=Math.floor((t-last)*fps/1000);if(n>0){last+=n*1000/fps;if(objects&&frame+n>=clip().count){last=t+350;seek(0)}else seek(frame+n)}}requestAnimationFrame(tick)}
 load();tick(0)
 })();

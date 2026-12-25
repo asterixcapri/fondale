@@ -41,8 +41,17 @@ const objects = Object.fromEntries(['winch-handle','oil-flask','sealed-letter','
   return [id,encode('image/png',execFileSync('magick',[file(path).pathname,'-resize','800x800','png:-'],{maxBuffer:4000000}))];
 }));
 const out = process.argv[2];
+const scenery = Object.fromEntries(Object.entries({
+  dusk:'../tools/sprite-viewer/dusk.jpg',post:'scenes/drifting-boat/shelter-post-overlay.png',
+  rail:'scenes/drifting-boat/foreground-hull-overlay.png',gozzo:'scenes/harbour/gozzo.png',
+  winch:'scenes/harbour/winch-missing-handle.png',arm:'objects/winch-handle/installed.png',
+  nets:'scenes/harbour/nets-covering.png',moved:'scenes/harbour/nets-moved.png',
+  oil:'objects/oil-flask/scene.png',locked:'scenes/cloister/well-lubricated.png',
+  freed:'scenes/cloister/well-freed.png'
+}).map(([key,path])=>[key,encode(key==='dusk'?'image/jpeg':'image/png',readFileSync(file('src/'+path)))]));
 if (!out || !out.endsWith('.html')) throw Error('Provide an output .html path');
 writeFileSync(out,readFileSync(new URL('viewer.html',import.meta.url),'utf8')
   .replace('/*palette*/',css).replace('FONT_DATA',font)
   .replace('/*STUDIES*/',()=>readFileSync(new URL('objects.js',import.meta.url),'utf8'))
-  .replace('/*ASSETS*/',JSON.stringify({backgrounds,people,objects})));
+  .replace("/*SCENERY*/",()=>readFileSync(new URL("scenery.js",import.meta.url),"utf8"))
+  .replace('/*ASSETS*/',JSON.stringify({backgrounds,people,objects,scenery})));
