@@ -257,7 +257,9 @@ makes playable, and `screenplay.md` for the staging its Scene owes. A vertical
 slice is one playable puzzle, and it is done when the puzzle can be played from
 beginning to end **and** the Scene reads as the screenplay says it should.
 
-Runtime Assets are made by invoking `/define-character`, `/define-scene` and
+Use `/define-character` to decide identity, behaviour and required actions.
+Use `/animate-character` directly to animate an existing Character in its
+approved cell. New Runtime Assets use `/animate-character`, `/define-scene` and
 `/define-object`, which derive each target height from `world.md`, normalise the
 generated image to it, and write the measurement into `assets.md`. Artwork made
 any other way arrives at a size nobody decided.
