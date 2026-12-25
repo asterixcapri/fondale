@@ -55,6 +55,11 @@
       "sourceType": "local",
       "computedHash": "bb0ed3b825ea6b14e14bbedf69a1060c6d0f27ad1642c45fd765dd45c79ad1f3"
     },
+    "design": {
+      "source": "./skills",
+      "sourceType": "local",
+      "computedHash": "72a7a3b1a7af1f557b758dae9cb3f19e671ad50c46f115f4f372c8ef63199a4a"
+    },
     "diagnosing-bugs": {
       "source": "mattpocock/skills",
       "sourceType": "github",

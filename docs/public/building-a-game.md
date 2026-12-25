@@ -18,7 +18,7 @@ You can also animate an existing Character independently.
 - **ImageMagick 7** — the `magick` command on the PATH, from
   <https://imagemagick.org>. The fabrication skills crop and rescale every
   generated image with it. Nothing else in the pipeline needs it.
-- **The skills.** Install the nine Fondale skills from this repository and
+- **The skills.** Install the nine core Fondale skills from this repository and
   their four external dependencies.
 
   ```sh
@@ -96,6 +96,14 @@ because it is the anchor everything else is measured against. And **placeholders
 come before artwork**: a Scene is built on a schematic Background at exactly its
 final Scene Size, so the game is walkable long before it is beautiful and
 finished art changes no authored coordinate.
+
+## Prototyping an interface
+
+Install the optional `design` skill alongside the authoring pipeline with
+`npx skills add asterixcapri/fondale --skill design -y`. Invoke `/design` with
+a screen and a task. It reads the closest `DESIGN.md` and uses project assets
+to build a reviewable prototype. The Capri example includes a standalone
+sprite viewer. Follow `examples/capri-1535/DESIGN.md` to rebuild it.
 
 ## Where dialogue is authored
 
