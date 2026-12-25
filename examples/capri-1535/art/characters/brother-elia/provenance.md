@@ -11,3 +11,6 @@ composition presents it.
 
 Ticket 12 removed the earlier generated static and its prompt: neither was
 promoted, and no retained asset derives from them.
+
+For the idle and speaking sheets derived from this resting pose, see
+[stationary performances](../performances.md).

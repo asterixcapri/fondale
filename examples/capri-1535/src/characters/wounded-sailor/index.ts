@@ -1,5 +1,8 @@
 import { type CharacterDefinition, type NounDefinition } from "fondale";
 
+import { stationaryPerformance } from "../stationary-performance";
+import idleUrl from "./idle-loop.png";
+import speakingUrl from "./speaking.png";
 import deadUrl from "./dead.png";
 import staticUrl from "./static.png";
 
@@ -7,7 +10,6 @@ const staticFrame = [{ x: 0, y: 0, width: 166, height: 166 }];
 
 export const woundedSailorGroundPoint = { x: 1098, y: 602 } as const;
 
-/** One deliberately static presentation; all Facings reuse the same Runtime image. */
 export const woundedSailor = ({
   initialScene: "driftingBoat",
   initialGroundPoint: woundedSailorGroundPoint,
@@ -15,23 +17,10 @@ export const woundedSailor = ({
   initialAppearance: "wounded",
   appearances: {
     wounded: {
-      animations: {
-        idle: {
-          sheets: {
-            left: { image: staticUrl, frames: staticFrame },
-            right: { image: staticUrl, frames: staticFrame },
-            front: { image: staticUrl, frames: staticFrame },
-            back: { image: staticUrl, frames: staticFrame },
-          },
-          timing: { framesPerSecond: 1, loop: true },
-        },
-      },
-      roles: { default: "idle" },
+      ...stationaryPerformance(idleUrl, speakingUrl, 166, 166),
       visualAnchor: { x: 83, y: 164 },
     },
-    // The encounter ends with the sailor losing consciousness. The deliberate
-    // static presentation keeps the same Runtime image; only the authored
-    // responses change.
+    // Once unconscious he stays in the original resting pose and cannot speak.
     unconscious: {
       animations: {
         idle: {

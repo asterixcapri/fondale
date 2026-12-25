@@ -28,7 +28,7 @@
     "define-character": {
       "source": "./skills",
       "sourceType": "local",
-      "computedHash": "aa685651442e6fec6bf9f1bfdd15ac7abf1fbddef399b1dac7968a1d754f8596"
+      "computedHash": "00cd2a982c7952d568627cdc02b35b79dd212505c9688431435577d8b6b2a652"
     },
     "define-object": {
       "source": "./skills",
@@ -65,7 +65,7 @@
     "fabrication-cycle": {
       "source": "./skills",
       "sourceType": "local",
-      "computedHash": "4169adcd07259873eb73ee9d794856a554cd0709a3e0e3e5cac40cdfe96e477c"
+      "computedHash": "4ef9a7c8253d50729551db616432b4d08cc91d176d0d964288b99b281178abab"
     },
     "git-guardrails-claude-code": {
       "source": "mattpocock/skills",

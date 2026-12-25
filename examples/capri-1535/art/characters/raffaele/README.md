@@ -2,7 +2,7 @@
 
 Raffaele is the visual reference Character for the Capri 1535 Game Project.
 
-## Stable construction
+## Earlier side-view construction
 
 - approximately 62 years old, tall, lean, and work-strong;
 - aquiline nose, heavy eyebrows, short grey beard, wind-tossed grey hair;
@@ -21,16 +21,13 @@ Anchor is the bottom-centre Ground Point. Every Animation frame uses the same
 cell dimensions and anchor so that changing performance does not move the
 Character in Scene Space.
 
-The `working` Appearance is stationary and owns one looping `idle` Animation,
-which every Facing references and which Speaking falls back to. Raffaele has no
-Walking Animation Role because no current Motion moves him.
+The stationary `working` Appearance shares one three-quarter view across
+Facings. Its idle and speaking sheets derive from the bareheaded character
+in `src/characters/raffaele/idle.png`. The cap and side view above describe
+the earlier exploration. The new poses keep the legs fixed while the face,
+chest and hand move. See [stationary performances](../performances.md).
 
 ## Retained files
-
-The shipped Runtime Asset is the single `96×288`
-`src/characters/raffaele/idle.png` approved before this package was assembled;
-nothing here supersedes it, and the prologue verified in ticket 11 presents
-that image alone.
 
 - `idle.png` and `static-imagegen-art-master.png` with `idle.prompt.md` and
   `static-imagegen.prompt.md`: the two full-size static Art Masters generated

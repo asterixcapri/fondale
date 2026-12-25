@@ -48,3 +48,6 @@ Master remains unchanged.
 the `1280×720` Logical Resolution, with its cell bounds and Visual Anchor drawn.
 It is the record of the size review this package passed, and the only
 diagnostic it keeps.
+
+For the idle and speaking sheets derived from this resting pose, see
+[stationary performances](../performances.md).
