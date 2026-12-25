@@ -71,6 +71,11 @@ nothing invented about how the game looks.
 Follow the calling skill's **Generation order**: it says what is drawn first,
 what is drawn from what, and what each prompt carries beyond the brief.
 
+For a local edit to an approved asset, pass the approved image itself. Record
+the crop and its offset if only a region is generated. Place the edited region
+back on the original canvas before measuring the complete image. Preserve the
+original alpha outside the edit and check edges on light and dark backgrounds.
+
 Write every generation to `<art directory>/`, which is where this game's Art
 Masters live.
 
@@ -123,6 +128,11 @@ Finish when `preview.png` is the Logical Resolution and every asset in it meets
 the ground where it stands, at the size the Player will see.
 
 ### Approve
+
+For an Animation, also play a complete cycle in context at its authored speed.
+Compare its first and last frames, transitions to adjacent Animations, and any
+regions the brief says stay fixed. Check at the actual display scale before
+judging enlarged details.
 
 Show the author `preview.png` at 1:1, together with whatever **Approve extras**
 names. The isolated generation is not what is being approved: the question is

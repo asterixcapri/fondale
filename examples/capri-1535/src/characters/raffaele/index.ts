@@ -1,12 +1,9 @@
-import { type CharacterDefinition, type NounDefinition, uniformGrid } from "fondale";
+import { type CharacterDefinition, type NounDefinition } from "fondale";
 
+import { stationaryPerformance } from "../stationary-performance";
+import idleUrl from "./idle-loop.png";
+import speakingUrl from "./speaking.png";
 import { micheleLearns } from "../learning";
-import idleUrl from "./idle.png";
-
-const staticSheet = {
-  image: idleUrl,
-  frames: uniformGrid({ frameWidth: 96, frameHeight: 288, columns: 1, count: 1 }),
-};
 
 export const raffaele = ({
   initialScene: "harbour",
@@ -15,15 +12,7 @@ export const raffaele = ({
   initialAppearance: "working",
   appearances: {
     working: {
-      animations: {
-        idle: {
-          // Raffaele's approved package intentionally owns one static Runtime image. The public
-          // four-Facing contract references that same sheet, and speaking falls back to Default.
-          sheets: { left: staticSheet, right: staticSheet, front: staticSheet, back: staticSheet },
-          timing: { framesPerSecond: 1, loop: true },
-        },
-      },
-      roles: { default: "idle" },
+      ...stationaryPerformance(idleUrl, speakingUrl, 96, 288),
       visualAnchor: { x: 48, y: 288 },
     },
   },

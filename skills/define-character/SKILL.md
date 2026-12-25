@@ -151,10 +151,34 @@ Facing as its reference, and each holding the figure's standing extent from head
 to floor: a pose that shortens the figure is a pose normalisation would stretch
 back to full height.
 
+#### Adding motion to an existing stationary Character
+
+Inspect the sheet the current definition loads. Historical drawings can show a
+different costume or view. Keep the approved cell, Visual Anchor and resting
+image as the basis for the new performance. Where all four Facings already share
+one view, preserve that mapping unless the author asks for new views.
+
+Use the resting image as the reference for each distinct key pose. For a blink,
+a spoken vowel or a hand gesture, edit only the acting region. Include what an
+arm uncovers and check the sleeve, fingers and silhouette at every transition.
+Composite each edit onto the same resting image. Reuse held poses in the timing.
+Keep stationary feet and the background outside the silhouette unchanged.
+
+Make the first and last poses meet the resting pose. Check the transition to
+Speaking and back even when a line ends midway through a gesture. A stationary
+Appearance can use looping default and speaking Roles without a walking Role.
+Check which story states should stay still or silent before assigning Roles.
+Preview a real line in the Scene alongside the resting performance.
+
 ### Normalise notes
 
 Every image of this Character takes the same target, so that turning and walking
 cannot change its height.
+
+When adding motion inside an approved cell, measure the complete figure on a
+copy. Keep the existing registration for compositing. A raised hand or lowered
+head can change the opaque bounds without changing the Character's scale.
+Verify the fixed region against the resting pixels and reject unintended drift.
 
 ### Recompose assembly
 

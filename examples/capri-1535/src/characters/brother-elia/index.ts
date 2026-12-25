@@ -1,7 +1,9 @@
 import { type CharacterDefinition, type NounDefinition } from "fondale";
 
+import { stationaryPerformance } from "../stationary-performance";
+import idleUrl from "./idle-loop.png";
+import speakingUrl from "./speaking.png";
 import { micheleLearns } from "../learning";
-import idleUrl from "./idle.png";
 
 export const brotherElia = ({
   initialScene: "cloister",
@@ -10,10 +12,7 @@ export const brotherElia = ({
   initialAppearance: "welcoming",
   appearances: {
     welcoming: {
-      animations: {
-        idle: { sheets: { left: { image: idleUrl, frames: [{ x: 0, y: 0, width: 256, height: 256 }] }, right: { image: idleUrl, frames: [{ x: 0, y: 0, width: 256, height: 256 }] }, front: { image: idleUrl, frames: [{ x: 0, y: 0, width: 256, height: 256 }] }, back: { image: idleUrl, frames: [{ x: 0, y: 0, width: 256, height: 256 }] } }, timing: { framesPerSecond: 1, loop: true } },
-      },
-      roles: { default: "idle" },
+      ...stationaryPerformance(idleUrl, speakingUrl, 256, 256),
       visualAnchor: { x: 128, y: 252 },
     },
   },
