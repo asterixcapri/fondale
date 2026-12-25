@@ -36,8 +36,13 @@ const people = [
   });
   return {name,id,w,h,x,y,scene,gx,gy,clips};
 });
+const objects = Object.fromEntries(['winch-handle','oil-flask','sealed-letter','oilskin-bundle'].map(id=>{
+  const path = id==='oilskin-bundle' ? 'tools/sprite-viewer/bundle-study.png' : 'art/objects/'+id+'/master.png';
+  return [id,encode('image/png',execFileSync('magick',[file(path).pathname,'-resize','800x800','png:-'],{maxBuffer:4000000}))];
+}));
 const out = process.argv[2];
 if (!out || !out.endsWith('.html')) throw Error('Provide an output .html path');
 writeFileSync(out,readFileSync(new URL('viewer.html',import.meta.url),'utf8')
   .replace('/*palette*/',css).replace('FONT_DATA',font)
-  .replace('/*ASSETS*/',JSON.stringify({backgrounds,people})));
+  .replace('/*STUDIES*/',()=>readFileSync(new URL('objects.js',import.meta.url),'utf8'))
+  .replace('/*ASSETS*/',JSON.stringify({backgrounds,people,objects})));

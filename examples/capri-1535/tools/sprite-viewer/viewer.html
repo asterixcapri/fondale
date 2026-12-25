@@ -62,9 +62,12 @@ input{order:6;flex-basis:100%;height:22px}
 }
 @media(min-width:851px){footer{grid-column:1/-1;background:var(--backing);padding:14px 18px}}
 @media(max-width:520px){.stage:before{padding-top:81%}nav button{font-size:14px;padding:5px 1px;line-height:1.1}aside{grid-template-columns:1fr}#mast{display:none}.tools{margin-top:4px}}
+header a{padding:0 8px;border-color:transparent;font-size:16px}
+header a[aria-current]{color:var(--selected);border-color:currentColor}
+@media(max-width:360px){.brand svg{display:none}}
 </style>
 <main>
-<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19Q9 14 15 19T33 19M3 25Q9 20 15 25T33 25M3 31Q9 26 15 31T33 31M9 15a9 9 0 0 1 18 0"/></svg>Fondale</div><small id="mast">Studio animazioni</small><small>Capri · 1535</small></header>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19Q9 14 15 19T33 19M3 25Q9 20 15 25T33 25M3 31Q9 26 15 31T33 31M9 15a9 9 0 0 1 18 0"/></svg>Fondale</div><small id="mast">Capri · 1535</small><div style="display:flex"><a href="#personaggi">Personaggi</a><a href="#oggetti">Oggetti</a></div></header>
 <nav aria-label="Personaggi"></nav>
 <section>
 <div class="stage"><canvas id="scene" aria-label="Anteprima animata"></canvas></div>
@@ -83,8 +86,20 @@ input{order:6;flex-basis:100%;height:22px}
 </section>
 </main>
 <script>
-const {people,backgrounds}=/*ASSETS*/;
-const $=s=>document.querySelector(s),stage=$('#scene'),ctx=stage.getContext('2d');
+/*STUDIES*/
+const $=s=>document.querySelector(s);
+const assets=/*ASSETS*/;
+window.onhashchange=()=>location.reload();
+(async()=>{
+const objects=location.hash==='#oggetti';
+$('header a[href="'+(objects?'#oggetti':'#personaggi')+'"]').setAttribute('aria-current','page');
+if(objects){
+ $('aside small').textContent='Oggetto · Studio';
+ $('nav').setAttribute('aria-label','Oggetti');
+}
+const people=objects?await objectStudies(assets.objects):assets.people;
+const backgrounds=objects?[]:assets.backgrounds;
+const stage=$('#scene'),ctx=stage.getContext('2d');
 const img=url=>{const el=new Image();el.src=url;el.onload=draw;return el};
 let who=0,role=1,mode=0,frame=0,fps=8,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
 const person=()=>people[who],clip=()=>person().clips[role];
@@ -95,18 +110,28 @@ for(const [i,p] of people.entries()){
  p.clips.forEach(c=>c.image=img(c.url));
  const b=button(p.name,()=>{who=i;role=Math.min(role,p.clips.length-1);load()});
  const portrait=document.createElement('canvas');portrait.width=portrait.height=96;
- const [x,y,size]=[[22,0,55],[94,32,72],[94,0,62],[12,0,62]][i];
+ const [x,y,size]=objects?[[100,-65,512],[19,-64,512],[-65,-32,512],[0,-110,512]][i]:[[22,0,55],[94,32,72],[94,0,62],[12,0,62]][i];
  const src=p.clips[0].image;
  src.addEventListener('load',()=>portrait.getContext('2d').drawImage(src,x,y,size,size,0,0,96,96));
  b.prepend(portrait);$('nav').append(b)
 }
+function grid(w,h){for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){ctx.fillStyle=((x+y)/24)%2?'#314150':'#3b4e5e';ctx.fillRect(x,y,24,24)}}
 function draw(){
  const p=person(),c=clip(),w=stage.width,h=stage.height;
+ if(objects){
+   const z=Math.min(w/p.w,h/p.h);
+   const light=ctx.createRadialGradient(w*.48,h*.42,0,w*.5,h*.5,w*.63);
+   light.addColorStop(0,'#526273');light.addColorStop(1,'#111a23');
+   ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
+   if(mode)grid(w,h);
+   if(c.image.naturalWidth)ctx.drawImage(c.image,frame*p.w,0,p.w,p.h,(w-p.w*z)/2,(h-p.h*z)/2,p.w*z,p.h*z);
+   return;
+ }
  const scale=Math.max(w/(p.scene===0?1920:1280),h/(p.scene===2?310:412)),sw=w/scale,sh=h/scale;
  const scene=bg[p.scene],ox=Math.max(0,Math.min(p.gx-sw/2,scene.width-sw)),oy=Math.min(p.gy-sh*.82,720-sh);
  ctx.fillStyle='#192532';ctx.fillRect(0,0,w,h);
  if(!mode&&scene.naturalWidth)ctx.drawImage(scene,-ox*scale,-oy*scale,scene.width*scale,scene.height*scale);
- if(mode)for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){ctx.fillStyle=((x+y)/24)%2?'#314150':'#3b4e5e';ctx.fillRect(x,y,24,24)}
+ if(mode)grid(w,h);
  const x=mode?w/2:(p.gx-ox)*scale,y=mode?(h+p.h*scale)/2:(p.gy-oy)*scale;
  if(c.image.naturalWidth)ctx.drawImage(c.image,frame*p.w,0,p.w,p.h,x-p.x*scale,y-p.y*scale,p.w*scale,p.h*scale);
 }
@@ -122,10 +147,10 @@ function run(on){playing=on;last=0;$('#play').innerHTML='<svg width="20" height=
 function pauseAt(i){run(false);seek(i)}
 function speed(n){fps=n;last=0;$('select').value=n;$('#duration').textContent=(clip().count/fps).toLocaleString('it',{maximumFractionDigits:2})+' s'}
 function load(){
- const p=person(),c=clip();$('h1').textContent=p.name;$('#location').textContent=['Porto di Capri','Chiostro','Barca alla deriva'][p.scene]+(role===2?' · Passo sul posto':'');
+ const p=person(),c=clip();$('h1').textContent=p.name;$('#location').textContent=objects?p.action:['Porto di Capri','Chiostro','Barca alla deriva'][p.scene]+(role===2?' · Passo sul posto':'');
  $('#cell').textContent=p.w+' × '+p.h+' px';$('#anchor').textContent=p.x+', '+p.y;
  $('#export').href=c.url;$('#export').download=p.id+'-'+c.role+'.png';
- $('#roles').replaceChildren(...p.clips.map((_,i)=>button(['Riposo','Dialogo','Passo'][i],()=>{role=i;load()})));
+ $('#roles').replaceChildren(...p.clips.map((_,i)=>button(objects?['Fermo','In uso'][i]:['Riposo','Dialogo','Passo'][i],()=>{role=i;load()})));
  mark('nav',who);mark('#roles',role);mark('#modes',mode);
  $('#strip').replaceChildren(...Array.from({length:c.count},(_,i)=>{
  const b=button(String(i+1).padStart(2,'0'),()=>pauseAt(i)),t=document.createElement('canvas');t.width=96;t.height=120;b.prepend(t);
@@ -136,11 +161,12 @@ function load(){
 }
 for(const n of [2,4,8,12,16,24])$('select').add(new Option(n+' fps',n));
 $('select').onchange=e=>speed(+e.target.value);
-['Scena','Griglia'].forEach((m,i)=>$('#modes').append(button(m,()=>{mode=i;mark('#modes',i);draw()})));
+[objects?'Studio':'Scena','Griglia'].forEach((m,i)=>$('#modes').append(button(m,()=>{mode=i;mark('#modes',i);draw()})));
 $('#prev').onclick=()=>pauseAt(frame-1);$('#next').onclick=()=>pauseAt(frame+1);
 $('#play').onclick=()=>run(!playing);$('input').oninput=e=>pauseAt(+e.target.value);
 document.onkeydown=e=>{if(e.target.matches('input,select,button,a'))return;if(e.code==='Space'){e.preventDefault();run(!playing)}if(e.key==='ArrowRight'||e.key==='ArrowLeft')pauseAt(frame+(e.key==='ArrowRight'?1:-1))};
 new ResizeObserver(()=>{stage.width=stage.clientWidth*devicePixelRatio;stage.height=stage.clientHeight*devicePixelRatio;draw()}).observe(stage.parentNode);
-function tick(t){if(playing){if(!last)last=t;const n=Math.floor((t-last)*fps/1000);if(n){last+=n*1000/fps;seek(frame+n)}}requestAnimationFrame(tick)}
+function tick(t){if(playing&&clip().count>1){if(!last)last=t;const n=Math.floor((t-last)*fps/1000);if(n>0){last+=n*1000/fps;if(objects&&frame+n>=clip().count){last=t+350;seek(0)}else seek(frame+n)}}requestAnimationFrame(tick)}
 load();tick(0)
+})();
 </script></html>
