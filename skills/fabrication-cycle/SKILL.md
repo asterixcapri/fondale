@@ -1,6 +1,6 @@
 ---
 name: fabrication-cycle
-description: Turn a brief into an approved Runtime Asset at the size the game decided — anchor the target and the references, generate against them, normalise to the target, recompose what the Player will see, approve at play size, and register the measurement the script took. Invoked by `/define-scene`, `/define-character` and `/define-object` rather than run on its own.
+description: Turn a brief into an approved Runtime Asset at the size the game decided — anchor the target and the references, generate against them, normalise to the target, recompose what the Player will see, approve at play size, and register the measurement the script took. Invoked by `/define-scene`, `/animate-character` and `/define-object` rather than run on its own.
 ---
 
 # Fabrication Cycle
@@ -36,6 +36,11 @@ invoked it. ImageMagick 7 — the `magick` command — must be installed.
 ### Anchor
 
 Take the run's targets from the calling skill's **Target**.
+
+When the caller supplies an approved cell for an existing asset, reuse its
+scale, placement and references. In that case the caller's Normalise notes
+and Recompose assembly govern measurement and placement. Keep the existing
+registration, including when the game has no separate register.
 
 Gather the visual references as files, so that generation sees the artwork
 rather than a description of it: the `File` column of `docs/game/assets.md` for
@@ -83,7 +88,11 @@ Finish when every image this run needs exists there as a PNG.
 
 ### Normalise
 
-Generation settles how the artwork looks; the script settles how large it is, so
+For an edit within an approved cell, check the completed image against the
+original dimensions and anchor. Measure on a copy. Keep the composited image
+at its original scale and proceed to Recompose.
+
+For new assets, generation settles how the artwork looks; the script settles how large it is, so
 that a target is never negotiated with a generator. Run it on every image, with
 that image's target from Anchor:
 
@@ -146,6 +155,9 @@ size.
 Finish when the author has approved the recomposition in words.
 
 ### Register
+
+When the caller specifies unchanged registration, verify the approved cell
+and anchor, leave the register untouched and proceed to Handoff.
 
 Run the script once more on the calling skill's **Register subject**, with the
 register flags this time, so that the measurement the register carries is one the

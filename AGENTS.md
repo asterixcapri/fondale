@@ -83,8 +83,9 @@ npx skills list
 
 The skills under `skills/` are the game-authoring pipeline: `define-story`,
 `define-puzzles`, `define-screenplay` and `setup-game` interview a game's
-author, and `define-character`, `define-scene` and `define-object` fabricate its
-artwork.
+author. `define-character` defines the cast and delegates visual production to
+`animate-character`, which also works directly on existing Characters.
+`animate-character`, `define-scene` and `define-object` fabricate the artwork.
 They are written to be installed into a game's own repository, not used on this
 one. `docs/public/building-a-game.md` is the entry point that documents the
 pipeline; change it whenever a skill's `## Documents` table changes.

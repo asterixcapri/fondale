@@ -2,14 +2,11 @@
 
 The [quick start](quick-start.md) puts a Scene on screen and the [authoring
 guides](README.md#build-a-game) give you every contract. This page gives you the
-order: a pipeline of six skills that takes an idea to a playable short
-adventure.
+order for building a playable short adventure.
 
-Three of them are interviews. They ask you what your game is and write the
-answers into your own repository, each leaving the document the next one reads.
-Three are fabrication, and they make artwork at the size those documents
-decided. Between the two halves the game is built and played one ticket at a
-time.
+Four interviews establish the story, puzzles, staging and world. During
+implementation, define the cast and produce artwork one ticket at a time.
+You can also animate an existing Character independently.
 
 ## Before you start
 
@@ -21,13 +18,12 @@ time.
 - **ImageMagick 7** — the `magick` command on the PATH, from
   <https://imagemagick.org>. The fabrication skills crop and rescale every
   generated image with it. Nothing else in the pipeline needs it.
-- **The skills.** Install Fondale's six from this repository, together with
-  `fabrication-cycle`, which the three fabrication skills invoke, and the four
-  they lean on but do not own:
+- **The skills.** Install the nine Fondale skills from this repository and
+  their four external dependencies.
 
   ```sh
   for skill in define-story define-puzzles define-screenplay setup-game \
-      define-character define-scene define-object fabrication-cycle; do
+      define-character animate-character define-scene define-object fabrication-cycle; do
     npx skills add asterixcapri/fondale --skill "$skill" -y
   done
   npx skills add mattpocock/skills --skill grilling -y
@@ -77,11 +73,17 @@ replaying the pipeline.
 
 | Command | What it produces |
 | --- | --- |
-| `/define-character` | a Character at the height `world.md` dictates, every Facing and Animation at that one height, and its `CharacterDefinition` |
+| `/define-character` | the Character's identity, behaviour, placement and required actions |
+| `/animate-character` | approved poses, Animation sheets and their playback in the CharacterDefinition |
 | `/define-scene` | a Scene measured at 1:1, with its Walkable Region and Perspective Scale derived from `world.md`, and its `SceneDefinition` |
 | `/define-object` | an Object sized beside the Character who carries it, its Inventory Appearance on the UI scale, and its `ObjectDefinition` |
 
-Each of them invokes `fabrication-cycle`, which anchors the generation on the
+For a new Character, `/define-character` hands the brief to `/animate-character`.
+For an existing one, ask directly, for example
+`/animate-character Add a speaking gesture to Raffaele while keeping his resting pose.`
+An edit inside an approved cell preserves its scale and registration.
+
+The three artwork skills invoke `fabrication-cycle`, which anchors new work on the
 artwork already made, normalises the result to its target height with the script
 it ships, has you approve it at play size rather than as an isolated image, and
 writes the measured height back into
