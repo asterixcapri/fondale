@@ -1,5 +1,7 @@
 import { type SequenceDefinition, type GameOperation } from "fondale";
 
+import { boatRest } from "../scenes/coastal-fortification";
+
 const outcome: readonly GameOperation[] = [
   { type: "set-variable", variable: "boatLanded", value: true },
   {
@@ -25,70 +27,22 @@ export const boatArrival = ({
         {
           type: "motion",
           subject: { kind: "scenery", scenery: "arrivingBoat" },
-          path: [{ x: 40, y: 500 }, { x: 60, y: 508 }],
-          duration: 0.2,
-        },
-        { type: "camera", mode: "cut", point: { x: 80, y: 470 } },
-      ],
-    },
-    {
-      type: "direction",
-      directions: [
-        {
-          type: "animation",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          animation: "rocking",
-        },
-        {
-          type: "motion",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          path: [{ x: 60, y: 508 }, { x: 100, y: 530 }],
-          duration: 0.8,
+          // One swell carries the boat stern-first past the headland.
+          path: [
+            { x: 405, y: 510 },
+            { x: 350, y: 536 },
+            { x: 298, y: 566 },
+            { x: 252, y: 601 },
+            boatRest,
+          ],
+          duration: 4.8,
         },
         {
           type: "camera",
           mode: "move",
-          from: { x: 80, y: 470 },
-          to: { x: 150, y: 540 },
-          duration: 0.8,
-        },
-      ],
-    },
-    {
-      type: "direction",
-      directions: [
-        {
-          type: "animation",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          animation: "rocking",
-        },
-        {
-          type: "motion",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          path: [{ x: 100, y: 530 }, { x: 110, y: 535 }],
-          duration: 0.25,
-        },
-        { type: "camera", mode: "hold", point: { x: 150, y: 540 }, duration: 0.25 },
-      ],
-    },
-    {
-      type: "direction",
-      directions: [
-        {
-          type: "animation",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          animation: "rocking",
-        },
-        {
-          type: "motion",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
-          path: [{ x: 110, y: 535 }, { x: 140, y: 548 }, { x: 170, y: 560 }],
-          duration: 2,
-        },
-        {
-          type: "camera",
-          mode: "follow",
-          subject: { kind: "scenery", scenery: "arrivingBoat" },
+          from: { x: 405, y: 435 },
+          to: { x: boatRest.x, y: 562 },
+          duration: 4.8,
         },
       ],
     },

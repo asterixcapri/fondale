@@ -162,6 +162,41 @@ export async function renderMotion(sources) {
     output[path]=context.canvas.toDataURL('image/webp',.94);
   }
   atlas('scenes/drifting-boat/swell',1280,440,27,3,drift);
+  // Seen from the tower. Sample the swell at both ends of the keel so that
+  // pitch leads heave. The reflected hull breaks up further from the waterline.
+  const boat=layer(384,232,c=>{
+    c.imageSmoothingQuality='high';
+    c.drawImage(art.adrift,0,0,384,232);
+  });
+  function offshore(c,t){
+    const wave=x=>2.8*sin(t+x)+.65*sin(2*t+1.6*x+.4);
+    const stern=wave(-.98), bow=wave(.98);
+    const y=72+(stern+bow)/2, x=68+2.6*cos(t-.65);
+    const pitch=Math.atan2(bow-stern,76);
+    const surface=layer(136,88,g=>{
+      g.translate(x,y);g.rotate(pitch);
+      g.imageSmoothingQuality='high';
+      g.drawImage(boat,-48,-58,96,58);
+    });
+    c.fillStyle='rgba(28,38,57,.44)';
+    c.beginPath();c.ellipse(x,y-2.5,43,4.2,pitch,0,2*PI);c.fill();
+    for(let i=0;i<24;i++){
+      const phase=i*1.65-3*t;
+      c.globalAlpha=(.42+.16*cos(phase))*(1-i/24);
+      const dx=(2+i*.28)*sin(phase)+2*cos(5*t+i);
+      c.drawImage(surface,0,73-i*2.7,136,2.7,dx,69+i,136,1);
+    }
+    c.globalAlpha=.91;
+    c.drawImage(surface,0,0);
+    for(let i=0;i<42;i++){
+      const u=(i*.618034%1)-.5, phase=i*37+(2+i%3)*t;
+      const px=x+u*111+3*sin(phase), py=y+pitch*u*74+1+11*(i*.37%1)**2;
+      c.globalAlpha=(.32+.24*cos(phase))*(1-Math.abs(u));
+      c.fillStyle=i%3?'#ffe1ab':'#b0c1db';
+      c.fillRect(px-3,py+sin(phase),3+3*cos(phase),.9);
+    }
+  }
+  atlas('scenes/coastal-fortification/adrift',136,104,48,8,offshore);
   atlas('scenes/harbour/moored',540,360,32,4,(c,t)=>{
     c.translate(-180,-150);moored(c,t);
   });

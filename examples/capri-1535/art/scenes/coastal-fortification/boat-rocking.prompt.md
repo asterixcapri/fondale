@@ -8,7 +8,10 @@ Style: warm Mediterranean pixel-art-inspired adventure illustration matching
 the coastal-fortification Background.
 Production ground: flat `#ff00ff` chroma background.
 
-Generated with the built-in image generation tool. The Runtime Asset under
-`src/scenes/coastal-fortification/boat-rocking.png` removes the chroma ground
-and resizes the four-frame strip to 256×128 pixels using nearest-neighbour
-sampling.
+The four-frame study above is archived. The current master in
+`art/motion/adrift.png` was generated with OpenAI image generation using
+the tower and deck backgrounds as references. It shows an empty wooden vessel
+from above, with a bare mast, broken rope, ochre stern shelter and a crate.
+The transparent hull faces offshore while the current carries it stern-first.
+`art/motion/bake.mjs` renders the swell and reflection into 48 frames of
+`src/scenes/coastal-fortification/adrift.webp` at 136 × 104 pixels each.

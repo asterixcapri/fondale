@@ -6,6 +6,7 @@ import { renderObjects } from "./objects.mjs";
 
 const root = new URL("../../", import.meta.url);
 const inputs = {
+  adrift: "art/motion/adrift.png",
   dusk: "art/motion/dusk.jpg",
   deck: "src/scenes/drifting-boat/background.png",
   gozzo: "src/scenes/harbour/gozzo.png",

@@ -4,6 +4,7 @@ import { startExampleAt } from "./support";
 
 test.each([
   ["harbour", "initialQuay", "gozzo"],
+  ["coastalFortification", "atLookout", "arrivingBoat"],
   ["driftingBoat", "fromFortification", "mastAndCutRigging"],
 ])("the %s ambient layer advances without moving the player", (scene, entrance, scenery) => {
   const session = startExampleAt(scene, entrance);
