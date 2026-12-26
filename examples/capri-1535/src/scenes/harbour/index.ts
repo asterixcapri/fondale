@@ -1,28 +1,16 @@
 import { type NounDefinition, type SceneDefinition } from "fondale";
 
 import { rectangle } from "../../geometry";
+import { motion } from "../../motion";
 import backgroundUrl from "./background.png";
-import gozzoUrl from "./gozzo.png";
+import gozzoUrl from "./moored.webp";
 import netsCoveringUrl from "./nets-covering.png";
 import netsMovedUrl from "./nets-moved.png";
-import netsMovingUrl from "./nets-moving.png";
-import winchInstalledUrl from "./winch-installed.png";
+import netsMovingUrl from "./gather.webp";
+import winchInstalledUrl from "./engaging.webp";
 import winchMissingHandleUrl from "./winch-missing-handle.png";
 
-const staticAnimation = (image: string, width: number, height: number) => ({
-  animations: {
-    idle: {
-      sheet: { image, frames: [{ x: 0, y: 0, width, height }] },
-      timing: { framesPerSecond: 1, loop: true },
-    },
-  },
-  roles: { default: "idle" },
-});
-
-const installedWinchSheet = {
-  image: winchInstalledUrl,
-  frames: [{ x: 0, y: 0, width: 384, height: 255 }],
-};
+const engaging = motion(winchInstalledUrl, 384, 255, 6, 24, 16);
 
 export const harbour = ({
   background: backgroundUrl,
@@ -58,8 +46,9 @@ export const harbour = ({
       initialAppearance: "moored",
       appearances: {
         moored: {
-          ...staticAnimation(gozzoUrl, 500, 292),
-          visualAnchor: { x: 250, y: 292 },
+          animations: { idle: motion(gozzoUrl, 540, 360, 4, 32, 8, true) },
+          roles: { default: "idle" },
+          visualAnchor: { x: 270, y: 312 },
         },
       },
       noun: ({
@@ -78,11 +67,8 @@ export const harbour = ({
       appearances: {
         missingHandle: {
           animations: {
-            ...staticAnimation(winchMissingHandleUrl, 384, 255).animations,
-            engaging: {
-              sheet: installedWinchSheet,
-              timing: { framesPerSecond: 1 },
-            },
+            idle: motion(winchMissingHandleUrl, 384, 255, 1, 1, 1, true),
+            engaging,
           },
           roles: { default: "idle" },
           visualAnchor: { x: 192, y: 255 },
@@ -96,10 +82,7 @@ export const harbour = ({
               },
               timing: { framesPerSecond: 1, loop: true },
             },
-            engaging: {
-              sheet: installedWinchSheet,
-              timing: { framesPerSecond: 1 },
-            },
+            engaging,
           },
           roles: { default: "idle" },
           visualAnchor: { x: 192, y: 255 },
@@ -144,16 +127,7 @@ export const harbour = ({
               },
               timing: { framesPerSecond: 1, loop: true },
             },
-            moveAside: {
-              sheet: {
-                image: netsMovingUrl,
-                frames: [
-                  { x: 0, y: 0, width: 440, height: 178 },
-                  { x: 440, y: 0, width: 440, height: 178 },
-                ],
-              },
-              timing: { framesPerSecond: 2 },
-            },
+            moveAside: motion(netsMovingUrl, 440, 178, 4, 16, 16),
           },
           roles: { default: "idle" },
           visualAnchor: { x: 220, y: 178 },

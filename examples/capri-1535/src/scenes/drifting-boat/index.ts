@@ -2,11 +2,11 @@ import { type NounDefinition, type SceneDefinition } from "fondale";
 
 import { woundedSailorGroundPoint } from "../../characters/wounded-sailor";
 import { rectangle } from "../../geometry";
+import { motion } from "../../motion";
 import backgroundUrl from "./background.png";
 import foregroundHullUrl from "./foreground-hull-overlay.png";
-import mastRiggingUrl from "./mast-rigging-overlay.png";
+import swellUrl from "./swell.webp";
 import shelterPostUrl from "./shelter-post-overlay.png";
-import shelterRoofUrl from "./shelter-roof-overlay.png";
 
 const clue = (label: string, response: string) => ({
   labels: [{ text: label }],
@@ -36,27 +36,28 @@ export const driftingBoat = ({
     { y: 610, scale: 0.96 },
   ],
   scenery: {
+    // Keep the deck and all interaction coordinates fixed in the onboard camera.
+    // The upper plate includes the rigging and roof against the moving horizon.
     mastAndCutRigging: {
-      baseline: 560,
-      position: { x: 0, y: 560 },
+      baseline: 440,
+      position: { x: 0, y: 440 },
       initialAppearance: "default",
       appearances: {
         default: {
-          animations: { idle: { sheet: { image: mastRiggingUrl, frames: [{ x: 0, y: 0, width: 410, height: 560 }] }, timing: { framesPerSecond: 1, loop: true } } },
+          animations: { idle: motion(swellUrl, 1280, 440, 3, 27, 8, true) },
           roles: { default: "idle" },
-          visualAnchor: { x: 0, y: 560 },
+          visualAnchor: { x: 0, y: 440 },
         },
       },
     },
     shelterRoof: {
       baseline: 615,
-      position: { x: 895, y: 255 },
       initialAppearance: "default",
       appearances: {
         default: {
-          animations: { idle: { sheet: { image: shelterRoofUrl, frames: [{ x: 0, y: 0, width: 385, height: 220 }] }, timing: { framesPerSecond: 1, loop: true } } },
-          roles: { default: "idle" },
-          visualAnchor: { x: 0, y: 220 },
+          kind: "background-region",
+          area: [{ x: 959, y: 121 }, { x: 1172, y: 190 }, { x: 1279, y: 170 },
+            { x: 1279, y: 252 }, { x: 979, y: 252 }],
         },
       },
     },

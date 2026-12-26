@@ -214,3 +214,20 @@ Whether a real model reads a paraphrase into the right Narrative Fact is a
 question about the prompt, which `packages/dialogue-server` owns and where its
 verification belongs. The Example asks nothing of a model: it proves that Capri's
 authored Disclosure decides correctly, whoever puts the answer into words.
+
+## Reviewing and rebuilding motion
+
+From the Fondale root, run `npm run sprite-viewer` and open
+`dist/sprite-viewer.html#scenari/driftingBoat` to inspect the boat. The
+viewer and the game import the same animation definitions and sheets.
+
+The committed sheets are ready to use. To regenerate them after editing the
+artwork or choreography, install the repository dependencies and Playwright's
+Chromium, then run `node examples/capri-1535/art/motion/bake.mjs` from the root.
+Set `CHROMIUM_PATH` to use an existing local Chromium installation.
+This is an authoring step. Neither the game nor the viewer runs the generator.
+
+The drifting boat uses an onboard viewpoint. The upper part of the background
+contains an animated sea, coast and rigging. The deck, sailor, foreground and
+hotspots share fixed coordinates. The winch uses the handle's rotation during
+the contact cue, then the installed Object takes over at the socket.

@@ -97,11 +97,29 @@ come before artwork**: a Scene is built on a schematic Background at exactly its
 final Scene Size, so the game is walkable long before it is beautiful and
 finished art changes no authored coordinate.
 
-## Previewing Capri animations
+## Inspecting a Game Project's animations
 
-The standalone Capri sprite viewer has its own styles. With Node.js and
-ImageMagick 7 installed, run `node tools/sprite-viewer/build.mjs Fondale.html`
-from `examples/capri-1535` and open `Fondale.html` in a browser.
+From the Fondale repository root, run `npm run sprite-viewer` after installing
+the repository and example dependencies. Open `dist/sprite-viewer.html` in a
+browser. Capri 1535 is the default project.
+
+To inspect another project, pass its directory (with `src/game.ts`) or the
+path to its definition module and optionally an output path.
+
+```sh
+npm run sprite-viewer -- ../my-game/src/game.ts ./dist/preview.html
+```
+
+The module must export a Game Project as `project` or as its default export.
+Use a trusted project with its dependencies installed and Vite-compatible
+asset imports. The viewer bundles the definitions and assets without starting
+a Game Session. Rebuild after changing either.
+
+Choose a Character, Object or Scene, then an Appearance and Animation from the
+menu. Inspect directions, step frames, change speed or export a PNG. The grid
+isolates the selected sheet. The scene view previews initial placements and
+layers, including shared Object actions. It repeats clips for inspection.
+Use the game to verify movement, interactions, camera direction and outcomes.
 
 ## Where dialogue is authored
 

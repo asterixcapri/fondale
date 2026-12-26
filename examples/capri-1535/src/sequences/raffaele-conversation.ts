@@ -3,7 +3,16 @@ import { type SequenceDefinition } from "fondale";
 import { micheleLearns } from "../characters/learning";
 
 export const raffaeleConversation = ({
+  scene: "harbour",
   steps: [
+    {
+      type: "direction",
+      directions: [{
+        type: "animation",
+        subject: { kind: "object", object: "sealedLetter" },
+        animation: "action",
+      }],
+    },
     {
       type: "operations",
       operations: [{ type: "set-variable", variable: "jobAccepted", value: true }, {

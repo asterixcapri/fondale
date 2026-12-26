@@ -1,7 +1,5 @@
-// Scene coordinates remain in the game's painted space. Only the camera crops change.
-async function sceneryStudio(assets) {
-  const sources={...assets.scenery,port:assets.backgrounds[0],court:assets.backgrounds[1],
-    deck:assets.backgrounds[2],sailor:assets.people[3].clips[0].url};
+// Browser-side authoring pass. The game and viewer consume only the resulting sheets.
+export async function renderMotion(sources) {
   const art={};
   await Promise.all(Object.entries(sources).map(async ([id,url])=>{
     const image=new Image();image.src=url;await image.decode();art[id]=image;
@@ -62,42 +60,40 @@ async function sceneryStudio(assets) {
     }
     c.restore();
   }
-  function drift(c,t,frame){
+  function drift(c,t){
+    // The camera is on deck. Apply inverse heave and roll to the distant world.
+    c.save();c.translate(640,216-7*sin(t-1.1));c.rotate(-.015*sin(t)-.003*sin(2*t+.7));
+    c.scale(1.065,1.1);c.translate(-640,-216);
     c.drawImage(art.dusk,0,0);
     // A long swell runs under the fine crests. Displacement dies off at the horizon.
     for(let y=222;y<445;y+=2){
       const depth=(y-222)/220;
-      const phase=depth*21-4*t;
+      const phase=depth*21-2*t;
       const dx=depth*(7*sin(phase)+4*cos(2*phase+t));
       const dy=depth*(2*sin(phase+.4)+cos(phase*2));
       c.drawImage(art.dusk,12,y+dy,960,2,12+dx,y,960,2);
     }
     water(c,t,0,216,696,184,false);
-    const roll=.016*sin(3*t)+.006*sin(5*t+.7);
-    c.translate(3*sin(2*t),8*sin(3*t-1.1)+3*sin(5*t));
-    pivot(c,640,540,roll,()=>{
+    c.restore();
+    {
       c.drawImage(hull,0,0);
       // The loose upper end and the lower end respond out of phase.
-      pivot(c,209,46,.094*sin(5*t-.7)+.035*sin(8*t),()=>c.drawImage(ends,170,40,60,130,170,40,60,130));
-      const sway=.13*sin(5*t+.5)+.04*sin(8*t);
-      line(c,151,344,154+9*sin(5*t),315,159-23*sway,274);
+      pivot(c,209,46,.094*sin(2*t-.7)+.035*sin(3*t),()=>c.drawImage(ends,170,40,60,130,170,40,60,130));
+      const sway=.13*sin(2*t+.5)+.04*sin(3*t);
+      line(c,151,344,154+9*sin(2*t),315,159-23*sway,274);
       pivot(c,171,252,sway,()=>{
         cut(c,art.deck,'M154 282L166 246 182 179 190 177 181 246 171 274 166 265Z');
       });
       c.drawImage(ends,185,225,65,125,185,225,65,125);
-      const cell=Math.floor(frame/3)%32;
-      c.save();c.fillStyle='#100b0b80';c.beginPath();c.ellipse(1095,591,71,12,-.07,0,PI*2);c.fill();c.restore();
-      c.drawImage(art.sailor,166*cell,0,166,166,1020,448,156,156);
-      c.drawImage(art.post,1180,150);c.drawImage(art.rail,0,575);
-    });
+    }
   }
   function moored(c,t){
-    c.drawImage(art.port,0,0);
+
     c.save();c.clip(new Path2D('M0 338L305 323 331 303 610 303 779 340 779 423 103 544 0 450Z'));
     water(c,t,0,320,785,190,true);
-    c.translate(390,431+3*sin(3*t));
+    c.translate(390,431+3*sin(t));
     c.scale(1,-.28);c.globalAlpha=.22;c.drawImage(art.gozzo,-190,-261);c.restore();
-    const dy=4*sin(3*t)+1.2*sin(7*t),a=.012*sin(3*t+1)+.004*sin(5*t);
+    const dy=4*sin(t)+1.2*sin(2*t),a=.012*sin(t+1)+.004*sin(2*t);
     const dx=2*sin(2*t);
     c.save();c.translate(200+dx,170+dy);
     pivot(c,190,220,a,()=>cut(c,art.gozzo,'M0 0H398V241L383 259 380 292H0Z'));
@@ -109,20 +105,26 @@ async function sceneryStudio(assets) {
     line(c,694,467,665,466,681,459);
     water(c,t,258,449,230,18,true);
   }
-  function winch(c,t,f){
-    c.drawImage(art.port,0,0);c.translate(1450,330);
-    c.drawImage(art.winch,0,0);
-    const engage=smooth((f-4)/13),turn=smooth((f-17)/39);
-    c.translate(316+29*(1-engage),82+8*(1-engage));
-    c.rotate(-.64+2*PI*turn);
+  function handle(c,t,f){
+    const engage=smooth(f/5),turn=smooth((f-5)/17);
+    c.translate(195+20*(1-engage),72+5*(1-engage));
+    c.rotate(2*PI*turn);
     c.drawImage(art.arm,306,90,48,52,-3,-7,48,52);
   }
+  function winch(c,t,f){
+    c.drawImage(art.winch,0,0);
+    // The Object stays in inventory until the sequence commits. Reuse its exact
+    // motion on the winch, aligned to the installed socket on the final frame.
+    c.save();c.translate(120,9);handle(c,t,f);c.restore();
+    c.save();c.beginPath();c.ellipse(315,81,12,16,0,0,2*PI);c.clip();
+    pivot(c,315,81,2*PI*smooth((f-5)/17),()=>c.drawImage(art.winch,0,0));c.restore();
+  }
   function nets(c,t,f){
-    c.drawImage(art.port,0,0);
-    c.drawImage(art.winch,1450,330);
+
+
     const pull=smooth((f-5)/25),settle=smooth((f-30)/9);
-    c.translate(1250,435);
-    c.drawImage(art.oil,57,109,17,22);
+
+
     // Gather from the left. The heavy float trails the leading edge.
     for(let x=0;x<440;x+=4){
       const u=x/440,progress=smooth((f-5-u*6)/25);
@@ -135,7 +137,7 @@ async function sceneryStudio(assets) {
     c.globalAlpha=settle;c.drawImage(art.moved,0,0);
   }
   function well(c,t,f){
-    c.drawImage(art.court,0,0);c.translate(875,270);
+
     const lift=smooth((f-5)/36),swing=sin(5*t)*sin(PI*smooth(f/64));
     c.drawImage(art.freed,0,0,295,142,0,0,295,142);
     for(const x of [0,169])c.drawImage(art.freed,x,142,x?126:104,110,x,142,x?126:104,110);
@@ -148,19 +150,24 @@ async function sceneryStudio(assets) {
     c.drawImage(art.freed,0,251,295,109,0,251,295,109);
     pivot(c,247,118,-lift*PI*2,()=>cut(c,art.locked,'M243 115H251V167L295 168V183L243 181Z'));
   }
-  const specs=[
-    ['Alla deriva','Barca alla deriva','Al largo di Capri · Crepuscolo',288,drift,[640,360,1216],[1000,496,504]],
-    ['Gozzo','Gozzo di Raffaele','Porto · All’ormeggio',288,moored,[425,338,840],[460,372,500]],
-    ['Argano','Argano del porto','Innesto e giro di prova',72,winch,[1584,443,650],[1740,430,344]],
-    ['Reti','Reti da pesca','Porto · Recupero dell’ampolla',60,nets,[1440,476,748],[1460,520,512]],
-    ['Pozzo','Carrucola del pozzo','Chiostro · Risalita del secchio',72,well,[860,444,840],[1008,455,530]]
-  ];
-  return specs.map(([name,title,action,count,paint,...views])=>({
-    name,title,action,count,
-    render(canvas,f,mode){
-      const c=canvas.getContext('2d'),[x,y,width]=views[mode],s=canvas.width/width;
-      c.clearRect(0,0,canvas.width,canvas.height);c.save();c.setTransform(s,0,0,s,canvas.width/2-s*x,canvas.height/2-s*y);
-      paint(c,2*PI*f/count,f);c.restore();
+  const output={};
+  function atlas(path,w,h,n,cols,paint){
+    const context=layer(w*cols,h*Math.ceil(n/cols),()=>{}).getContext('2d');
+    for(let i=0;i<n;i++){
+      context.save();context.translate(i%cols*w,Math.floor(i/cols)*h);
+      context.beginPath();context.rect(0,0,w,h);context.clip();
+      paint(context,i*2*PI/n,i);
+      context.restore();
     }
-  }));
+    output[path]=context.canvas.toDataURL('image/webp',.94);
+  }
+  atlas('scenes/drifting-boat/swell',1280,440,27,3,drift);
+  atlas('scenes/harbour/moored',540,360,32,4,(c,t)=>{
+    c.translate(-180,-150);moored(c,t);
+  });
+  atlas('scenes/harbour/engaging',384,255,24,6,winch);
+  atlas('objects/winch-handle/turn',284,320,25,5,(c,t,i)=>{if(i<24)handle(c,t,i)});
+  atlas('scenes/harbour/gather',440,178,16,4,(c,t,i)=>nets(c,t,i*2.6));
+  atlas('scenes/cloister/raise',295,360,24,6,(c,t,i)=>well(c,t,i*2.8));
+  return output;
 }

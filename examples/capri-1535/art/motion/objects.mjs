@@ -1,5 +1,5 @@
 // Inspection-scale action studies. All coordinates refer to one transparent cell.
-async function objectStudies(sources) {
+export async function renderObjects(sources) {
   const w=512,h=384;
   const canvas=(width,height)=>{
     const el=document.createElement('canvas');
@@ -10,14 +10,6 @@ async function objectStudies(sources) {
   const ease=t=>clamp(t)**2*(3-2*clamp(t));
   function ellipse(c,x,y,rx,ry,color){
     c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();
-  }
-  function crank(c,img,i){
-    const insert=ease(i/6), turn=ease((i-6)/11);
-    const stop=Math.sin(Math.PI*clamp((i-17)/4))*.045;
-    c.translate(130+63*(1-insert),190-20*(1-insert));
-    c.rotate(-.77*(1-turn)+stop);
-    c.scale(.69,.69);
-    c.drawImage(img,-47,-107,400,400);
   }
   function flask(c,img,i){
     const tilt=ease((i-5)/7)-ease((i-19)/6);
@@ -35,7 +27,7 @@ async function objectStudies(sources) {
     c.beginPath();c.roundRect(-34,-26,68,51,10);c.clip();c.drawImage(img,-186,-51,400,400);c.restore();
     if(i>=12&&i<=19){
       const f=clamp((i-12)/4),fall=clamp((i-16)/4);
-      const x=lip.x-i*w, y=lip.y+10*f+100*fall*fall;
+      const x=lip.x, y=lip.y+10*f+100*fall*fall;
       const r=(3+6*f)*(1-fall**4);
       ellipse(c,x,y,r,1.38*r,'#a85e0a');ellipse(c,x,y,r*.81,r*1.22,'#eca71a');
       ellipse(c,x-2,y-2,1.8,3,'#fff5b4');
@@ -43,7 +35,7 @@ async function objectStudies(sources) {
   }
   function letter(c,img,i){
     const pass=ease(i/13),settle=ease((i-13)/6);
-    c.translate(191+125*pass-8*settle,224-62*pass+22*settle);
+    c.translate(321-125*pass+8*settle,224-62*pass+22*settle);
     c.rotate(-.13+.44*pass-.065*settle);
     c.drawImage(img,-187,-125,374,250);
     // A passing reflection stays confined to the intact wax.
@@ -68,16 +60,11 @@ async function objectStudies(sources) {
       ellipse(c,side?331+t*(22+n*2):5-t*(30+n*2),-4-(12+n*2)*4*t*(1-t),1+n%3,1.3,'#e1ba7d');
     }
   }
-  const specs=[
-    ['Manovella','winch-handle','Innesto e rotazione',crank,24,130,190],
-    ['Ampolla','oil-flask','Una goccia per la carrucola',flask,27,275,227],
-    ['Lettera','sealed-letter','Consegna a sigillo intatto',letter,22,256,192],
-    ['Fagotto','oilskin-bundle','Appoggio della tela cerata',bundle,22,256,318]
-  ];
-  return Promise.all(specs.map(async ([name,id,action,paint,count,x,y],index)=>{
+  const output={};
+  for(const [id,paint,count] of [['oil-flask',flask,27],['sealed-letter',letter,22],['oilskin-bundle',bundle,22]]){
     const img=new Image();img.src=sources[id];await img.decode();
     const src=canvas(img.width,img.height);src.drawImage(img,0,0);
-    if(index<2){
+    if(id==='oil-flask'){
       const pixels=src.getImageData(0,0,img.width,img.height),d=pixels.data;
       for(let j=0;j<d.length;j+=4){
         const edge=Math.max(d[j],d[j+2]);
@@ -86,14 +73,15 @@ async function objectStudies(sources) {
       }
       src.putImageData(pixels,0,0);
     }
-    const clips=[1,count].map((length,k)=>{
-      const sheet=canvas(w*length,h);
-      for(let i=0;i<length;i++){
-        sheet.save();sheet.translate(i*w,0);sheet.beginPath();sheet.rect(0,0,w,h);sheet.clip();
-        paint(sheet,src.canvas,i);sheet.restore();
-      }
-      return {role:k?'action':'still',count:length,fps:12,url:sheet.canvas.toDataURL()};
-    });
-    return {name,id,w,h,x,y,action,clips};
-  }));
+    // One transparent cell for a consumed prop between performances.
+    const sheet=canvas(128*7,96*Math.ceil((count+1)/7));
+    for(let i=0;i<count;i++){
+      const frame=canvas(w,h);
+      paint(frame,src.canvas,i);
+      sheet.imageSmoothingQuality='high';
+      sheet.drawImage(frame.canvas,i%7*128,Math.floor(i/7)*96,128,96);
+    }
+    output['objects/'+id+'/action']=sheet.canvas.toDataURL('image/webp',.96);
+  }
+  return output;
 }
