@@ -102,8 +102,11 @@ finished art changes no authored coordinate.
 Install the optional `design` skill alongside the authoring pipeline with
 `npx skills add asterixcapri/fondale --skill design -y`. Invoke `/design` with
 a screen and a task. It reads the closest `DESIGN.md` and uses project assets
-to build a reviewable prototype. The Capri example includes a standalone
-sprite viewer. Follow `examples/capri-1535/DESIGN.md` to rebuild it.
+to build a reviewable prototype.
+
+The standalone Capri sprite viewer has its own styles. With Node.js and
+ImageMagick 7 installed, run `node tools/sprite-viewer/build.mjs Fondale.html`
+from `examples/capri-1535` and open `Fondale.html` in a browser.
 
 ## Where dialogue is authored
 

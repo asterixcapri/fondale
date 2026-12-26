@@ -2,13 +2,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const root = new URL('../../', import.meta.url);
 const file = path => new URL(path, root);
-const doc = readFileSync(file('DESIGN.md'), 'utf8');
-const colors = Object.fromEntries([...doc.matchAll(/^\| (\w+) \| (#[0-9a-f]{6}) \|/gmi)].map(m => [m[1], m[2]]));
-const tokens = ['backing','inventoryWell','border','text','preferred','selected'];
-const css = tokens.map(k => {
-  if (!colors[k]) throw Error('Missing DESIGN.md color: ' + k);
-  return '--' + k + ':' + colors[k];
-}).join(';');
 const encode = (type, buffer) => 'data:' + type + ';base64,' + buffer.toString('base64');
 const font = encode('font/ttf', readFileSync(file('src/hud/alegreya-sans-medium.ttf')));
 const backgrounds = ['harbour','cloister','drifting-boat'].map(scene => {
@@ -51,7 +44,7 @@ const scenery = Object.fromEntries(Object.entries({
 }).map(([key,path])=>[key,encode(key==='dusk'?'image/jpeg':'image/png',readFileSync(file('src/'+path)))]));
 if (!out || !out.endsWith('.html')) throw Error('Provide an output .html path');
 writeFileSync(out,readFileSync(new URL('viewer.html',import.meta.url),'utf8')
-  .replace('/*palette*/',css).replace('FONT_DATA',font)
+  .replace('FONT_DATA',font)
   .replace('/*STUDIES*/',()=>readFileSync(new URL('objects.js',import.meta.url),'utf8'))
   .replace("/*SCENERY*/",()=>readFileSync(new URL("scenery.js",import.meta.url),"utf8"))
   .replace('/*ASSETS*/',JSON.stringify({backgrounds,people,objects,scenery})));
