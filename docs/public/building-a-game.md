@@ -97,6 +97,29 @@ come before artwork**: a Scene is built on a schematic Background at exactly its
 final Scene Size, so the game is walkable long before it is beautiful and
 finished art changes no authored coordinate.
 
+## Inspecting a Game Project's animations
+
+Install the dependencies of Fondale and your Game Project. From the Fondale
+repository root, pass the project directory (containing `src/game.ts`) or the
+path to its definition module. The project argument is required. Open
+`dist/sprite-viewer.html` in a browser unless you supplied another output path.
+
+```sh
+npm run sprite-viewer -- ../my-game
+npm run sprite-viewer -- ../my-game/src/game.ts ./dist/preview.html
+```
+
+The module must export a Game Project as `project` or as its default export.
+Use a trusted project with its dependencies installed and Vite-compatible
+asset imports. The viewer bundles the definitions and assets without starting
+a Game Session. Rebuild after changing either.
+
+Choose a Character, Object or Scene, then an Appearance and Animation from the
+menu. Inspect directions, step frames, change speed or export a PNG. The grid
+isolates the selected sheet. The scene view previews initial placements and
+layers, including shared Object actions. It repeats clips for inspection.
+Use the game to verify movement, interactions, camera direction and outcomes.
+
 ## Where dialogue is authored
 
 There is no dialogue skill, and none is missing. Dialogue in Fondale is
