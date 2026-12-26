@@ -4,7 +4,6 @@ import {
   type GameSession,
 } from "fondale";
 
-import { offlineDialogue } from "./offline-dialogue";
 import { project } from "./game";
 
 const target = document.querySelector<HTMLElement>("#game")!;
@@ -25,25 +24,19 @@ window.addEventListener("unhandledrejection", (event) => {
   errorOutput.textContent = String(event.reason);
 });
 
-// Let the single-file bundle register Pixi's renderer before starting WebGL.
-queueMicrotask(async () => {
-  let session: GameSession | undefined;
-  try {
-    const connection = import.meta.env.MODE === "offline"
-      ? { dialogueProvider: offlineDialogue }
-      : { dialogueServerUrl };
-    session = await startGame(project, { target, ...connection });
-  } catch (cause) {
-    errorOutput.textContent = cause instanceof AuthoringError
-      ? cause.diagnostics
-        .map(({ message, suggestion }) => [message, suggestion].filter(Boolean).join(" "))
-        .join(" ")
-      : String(cause);
-  }
+let session: GameSession | undefined;
+try {
+  session = await startGame(project, { target, dialogueServerUrl });
+} catch (cause) {
+  errorOutput.textContent = cause instanceof AuthoringError
+    ? cause.diagnostics
+      .map(({ message, suggestion }) => [message, suggestion].filter(Boolean).join(" "))
+      .join(" ")
+    : String(cause);
+}
 
-  if (session) {
-    target.querySelector("[data-fondale-frame]")?.append(reflection);
-    reflection.style.visibility = "visible";
-    reflection.addEventListener("click", () => session.startReflection());
-  }
-});
+if (session) {
+  target.querySelector("[data-fondale-frame]")?.append(reflection);
+  reflection.style.visibility = "visible";
+  reflection.addEventListener("click", () => session.startReflection());
+}

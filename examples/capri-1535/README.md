@@ -2,24 +2,7 @@
 
 This is a self-contained consumer of the packaged `fondale` library.
 
-## Play offline or inspect the animations
-
-From this example directory run `npm ci`, then `npm run build:offline`.
-Open `dist/offline/index.html` in a WebGL-enabled browser. The opening runs
-automatically. Select Raffaele on the right to try the authored conversation.
-This build uses local keyword matching for free-form questions and a short
-recap of known facts for Reflection. It requires no server, database or API key.
-A regular build cleans the entire dist directory, so copy the offline file
-elsewhere to keep it.
-
-For the separate animation studio, install ImageMagick 7 and run
-`node tools/sprite-viewer/build.mjs Fondale.html`. Open the resulting file
-and select Personaggi, Oggetti or Scenari. The prop and scenery studies are
-preview-only. The game continues to use its original scenery and objects.
-
-## Play with generated dialogue
-
-The standard build needs the separately run Dialogue Server and PostgreSQL:
+Running the game needs the separately run Dialogue Server and PostgreSQL:
 Raffaele and Frate Elia offer authored questions and a free-form field
 together, and the free-form half is answered by the server. Set both up as
 described under [Local Dialogue Server](#local-dialogue-server) first. From the
