@@ -99,14 +99,13 @@ finished art changes no authored coordinate.
 
 ## Inspecting a Game Project's animations
 
-From the Fondale repository root, run `npm run sprite-viewer` after installing
-the repository and example dependencies. Open `dist/sprite-viewer.html` in a
-browser. Capri 1535 is the default project.
-
-To inspect another project, pass its directory (with `src/game.ts`) or the
-path to its definition module and optionally an output path.
+Install the dependencies of Fondale and your Game Project. From the Fondale
+repository root, pass the project directory (containing `src/game.ts`) or the
+path to its definition module. The project argument is required. Open
+`dist/sprite-viewer.html` in a browser unless you supplied another output path.
 
 ```sh
+npm run sprite-viewer -- ../my-game
 npm run sprite-viewer -- ../my-game/src/game.ts ./dist/preview.html
 ```
 

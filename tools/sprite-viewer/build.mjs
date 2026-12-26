@@ -4,7 +4,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const source = resolve(process.argv[2] ?? "examples/capri-1535");
+const project = process.argv[2];
+if (!project?.trim() || project === "--help" || project === "-h") {
+  console.error("Usage: npm run sprite-viewer -- <project-directory-or-module> [output.html]");
+  process.exit(project?.trim() ? 0 : 1);
+}
+const source = resolve(project);
 const entry = statSync(source).isDirectory() ? resolve(source, "src/game.ts") : source;
 const output = resolve(process.argv[3] ?? "dist/sprite-viewer.html");
 if (!output.endsWith(".html") || output === resolve(here, "index.html")) {

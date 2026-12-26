@@ -217,7 +217,7 @@ authored Disclosure decides correctly, whoever puts the answer into words.
 
 ## Reviewing and rebuilding motion
 
-From the Fondale root, run `npm run sprite-viewer` and open
+From the Fondale root, run `npm run sprite-viewer -- examples/capri-1535` and open
 `dist/sprite-viewer.html#scenari/driftingBoat` to inspect the boat. The
 viewer and the game import the same animation definitions and sheets.
 
