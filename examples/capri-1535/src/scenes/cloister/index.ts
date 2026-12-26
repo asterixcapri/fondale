@@ -1,22 +1,15 @@
 import { type NounDefinition, type SceneDefinition } from "fondale";
 
+import { motion } from "../../motion";
+import { pour } from "../../objects/oil-flask";
 import { rectangle } from "../../geometry";
 import backgroundUrl from "./background.png";
 import freedWellUrl from "./well-freed.png";
-import wellFreeingUrl from "./well-freeing.png";
+import wellFreeingUrl from "./raise.webp";
 import lubricatedWellUrl from "./well-lubricated.png";
 import seizedWellUrl from "./well-seized.png";
 
-const freeingAnimation = {
-  sheet: {
-    image: wellFreeingUrl,
-    frames: [
-      { x: 0, y: 0, width: 295, height: 360 },
-      { x: 295, y: 0, width: 295, height: 360 },
-    ],
-  },
-  timing: { framesPerSecond: 2 },
-};
+const freeingAnimation = motion(wellFreeingUrl, 295, 360, 6, 24, 20);
 
 const pulleySupportNoun = ({
   labels: [{ text: "Supporto della carrucola" }],
@@ -50,7 +43,7 @@ const pulleySupportNoun = ({
   }, {
     verb: "use",
     firstNoun: "oilFlask",
-    response: { text: "Verso l'olio sul supporto della carrucola, senza ancora muovere la corda." },
+    sequence: "oilPulley",
     operations: [{ type: "consume-selected-object" }, {
       type: "set-variable",
       variable: "wellLubricated",
@@ -133,14 +126,11 @@ export const cloister = ({
   ],
   scenery: {
     pulleySupport: {
-      baseline: 269,
+      // The well paints the support. Its overlay shows the flask only while pouring.
+      baseline: 640,
+      position: { x: 1152, y: 379 },
       initialAppearance: "default",
-      appearances: {
-        default: {
-          kind: "background-region",
-          area: rectangle(1080, 345, 1170, 480),
-        },
-      },
+      appearances: { default: pour },
       noun: pulleySupportNoun,
     },
     well: {

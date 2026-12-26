@@ -1,8 +1,9 @@
 import { type NounDefinition, type SceneDefinition } from "fondale";
 
 import { rectangle } from "../../geometry";
+import { motion } from "../../motion";
 import backgroundUrl from "./background.png";
-import boatRockingUrl from "./boat-rocking.png";
+import boatRockingUrl from "./adrift.webp";
 import leftForegroundUrl from "./left-foreground.png";
 import rightForegroundUrl from "./right-foreground.png";
 
@@ -53,12 +54,16 @@ const lowerLandingNoun = ({
   }],
 } satisfies NounDefinition);
 
-const rockingFrames = [
-  { x: 0, y: 0, width: 64, height: 128 },
-  { x: 64, y: 0, width: 64, height: 128 },
-  { x: 128, y: 0, width: 64, height: 128 },
-  { x: 192, y: 0, width: 64, height: 128 },
-];
+export const boatRest = { x: 215, y: 637 };
+
+function offshoreBoat(fps: number) {
+  const rocking = motion(boatRockingUrl, 136, 104, 8, 48, fps, true);
+  return {
+    animations: { idle: rocking, rocking },
+    roles: { default: "rocking" },
+    visualAnchor: { x: 68, y: 72 },
+  };
+}
 
 /**
  * The golden-hour vertical climb. The upper-left sea hosts the arriving
@@ -93,38 +98,12 @@ export const coastalFortification = ({
   ],
   scenery: {
     arrivingBoat: {
-      baseline: 560,
-      position: { x: 170, y: 560 },
+      baseline: boatRest.y,
+      position: boatRest,
       initialAppearance: "approaching",
       appearances: {
-        approaching: {
-          animations: {
-            idle: {
-              sheet: { image: boatRockingUrl, frames: rockingFrames },
-              timing: { framesPerSecond: 1, loop: true },
-            },
-            rocking: {
-              sheet: { image: boatRockingUrl, frames: rockingFrames },
-              timing: { framesPerSecond: 3, loop: true },
-            },
-          },
-          roles: { default: "rocking" },
-          visualAnchor: { x: 32, y: 86 },
-        },
-        landed: {
-          animations: {
-            idle: {
-              sheet: { image: boatRockingUrl, frames: rockingFrames },
-              timing: { framesPerSecond: 1, loop: true },
-            },
-            rocking: {
-              sheet: { image: boatRockingUrl, frames: rockingFrames },
-              timing: { framesPerSecond: 2, loop: true },
-            },
-          },
-          roles: { default: "rocking" },
-          visualAnchor: { x: 32, y: 86 },
-        },
+        approaching: offshoreBoat(10),
+        landed: offshoreBoat(8),
       },
     },
     leftForegroundParapet: {
@@ -157,7 +136,7 @@ export const coastalFortification = ({
     noun: lookoutNoun,
   }, {
     target: { kind: "background" },
-    area: rectangle(40, 140, 570, 570),
+    area: rectangle(40, 140, 570, 670),
     approach: { groundPoint: { x: 700, y: 500 }, facing: "left" },
     noun: {
       ...openSeaNoun,

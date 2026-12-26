@@ -1,13 +1,18 @@
 import { type NounDefinition, type ObjectDefinition } from "fondale";
 
+import { gesture } from "../../motion";
+import actionUrl from "./action.webp";
 import inventoryUrl from "./inventory.png";
 import sceneUrl from "./scene.png";
+
+export const pour = gesture(actionUrl, 27, 18);
 
 export const oilFlask = ({
   initialScene: "harbour",
   initialGroundPoint: { x: 1470, y: 595 },
   initialAppearance: "full",
   appearances: {
+    inUse: pour,
     full: {
       animations: {
         idle: {

@@ -26,6 +26,7 @@ import { readRegistryFragment } from "./sequences/read-registry-fragment";
 import { revealOilFlask } from "./sequences/reveal-oil-flask";
 import { sailorEncounter } from "./sequences/sailor-encounter";
 import { winchInstallation } from "./sequences/winch-installation";
+import { oilPulley } from "./sequences/oil-pulley";
 import { freeWell } from "./sequences/free-well";
 import { harbourDawn } from "./sequences/harbour-dawn";
 import { prologueConclusion } from "./sequences/prologue-conclusion";
@@ -50,6 +51,7 @@ export const project = ({
     brotherEliaSmallTalk,
     deliverLetter,
     freeWell,
+    oilPulley,
     harbourDawn,
     raffaeleConversation,
     raffaeleSmallTalk,

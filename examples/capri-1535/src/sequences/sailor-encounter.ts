@@ -77,6 +77,10 @@ export const sailorEncounter = ({
         type: "animation",
         subject: { kind: "character", character: "michele" },
         animation: "pick-up",
+      }, {
+        type: "animation",
+        subject: { kind: "object", object: "oilskinBundle" },
+        animation: "settle",
       }],
     },
     { type: "operations", operations: handoff },

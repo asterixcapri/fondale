@@ -1,24 +1,20 @@
 import { type NounDefinition, type ObjectDefinition } from "fondale";
 
+import { gesture } from "../../motion";
+import actionUrl from "./action.webp";
 import inventoryUrl from "./inventory.png";
-import sceneUrl from "./scene.png";
+
+const passLetter = gesture(actionUrl, 22, 20);
 
 export const sealedLetter = ({
-  // Until Raffaele hands it over, the letter is positioned against his static
-  // silhouette. It has no Hotspot and therefore cannot be collected early.
+  // Keep the sealed letter in front of the actors during Raffaele's handoff.
   initialScene: "harbour",
-  initialGroundPoint: { x: 1100, y: 500 },
+  initialGroundPoint: { x: 1048, y: 552 },
   initialAppearance: "sealed",
   appearances: {
     sealed: {
-      animations: {
-        idle: {
-          sheet: { image: sceneUrl, frames: [{ x: 0, y: 0, width: 42, height: 25 }] },
-          timing: { framesPerSecond: 1, loop: true },
-        },
-      },
-      roles: { default: "idle" },
-      visualAnchor: { x: 21, y: 25 },
+      ...passLetter,
+      visualAnchor: { x: 64, y: 94 },
     },
   },
   inventoryAppearance: inventoryUrl,

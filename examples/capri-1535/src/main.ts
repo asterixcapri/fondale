@@ -24,19 +24,21 @@ window.addEventListener("unhandledrejection", (event) => {
   errorOutput.textContent = String(event.reason);
 });
 
-let session: GameSession | undefined;
-try {
-  session = await startGame(project, { target, dialogueServerUrl });
-} catch (cause) {
-  errorOutput.textContent = cause instanceof AuthoringError
-    ? cause.diagnostics
-      .map(({ message, suggestion }) => [message, suggestion].filter(Boolean).join(" "))
-      .join(" ")
-    : String(cause);
+// In the single-file build Pixi registers its WebGL backend later in this
+// module. Let module evaluation finish before awaiting the Game Session.
+async function launch(): Promise<void> {
+  try {
+    const session: GameSession = await startGame(project, { target, dialogueServerUrl });
+    target.querySelector("[data-fondale-frame]")?.append(reflection);
+    reflection.style.visibility = "visible";
+    reflection.addEventListener("click", () => session.startReflection());
+  } catch (cause) {
+    errorOutput.textContent = cause instanceof AuthoringError
+      ? cause.diagnostics
+        .map(({ message, suggestion }) => [message, suggestion].filter(Boolean).join(" "))
+        .join(" ")
+      : String(cause);
+  }
 }
 
-if (session) {
-  target.querySelector("[data-fondale-frame]")?.append(reflection);
-  reflection.style.visibility = "visible";
-  reflection.addEventListener("click", () => session.startReflection());
-}
+queueMicrotask(launch);

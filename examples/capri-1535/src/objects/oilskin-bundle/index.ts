@@ -1,7 +1,18 @@
 import { type NounDefinition, type ObjectDefinition } from "fondale";
 
+import { motion, still } from "../../motion";
 import inventoryUrl from "./inventory.png";
-import wrappedUrl from "./scene.png";
+import actionUrl from "./action.webp";
+
+const landing = motion(actionUrl, 128, 96, 7, 22, 24);
+// Lift from rest into the existing landing motion without a jump at the handoff.
+const settle = {
+  sheet: { image: actionUrl, frames: [
+    ...landing.sheet.frames.slice(1, 13).reverse(),
+    ...landing.sheet.frames,
+  ] },
+  timing: { framesPerSecond: 34 },
+};
 
 /**
  * The sailor's parting Object. It lies clutched near his hand until the
@@ -15,14 +26,9 @@ export const oilskinBundle = ({
   initialAppearance: "wrapped",
   appearances: {
     wrapped: {
-      animations: {
-        idle: {
-          sheet: { image: wrappedUrl, frames: [{ x: 0, y: 0, width: 56, height: 36 }] },
-          timing: { framesPerSecond: 1, loop: true },
-        },
-      },
+      animations: { idle: still(landing, 21), settle },
       roles: { default: "idle" },
-      visualAnchor: { x: 28, y: 36 },
+      visualAnchor: { x: 64, y: 80 },
     },
   },
   inventoryAppearance: inventoryUrl,
