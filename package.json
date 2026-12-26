@@ -31,7 +31,6 @@
     "README.md"
   ],
   "scripts": {
-    "sprite-viewer": "node tools/sprite-viewer/build.mjs",
     "dev": "npm run build:package && vite --force",
     "typecheck": "tsc --noEmit && npm run typecheck --workspace @fondale/dialogue-server",
     "build:package": "vite build --config vite.lib.config.ts && tsc -p tsconfig.declarations.json",

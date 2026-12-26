@@ -1,4 +1,4 @@
-// Browser-side authoring pass. The game and viewer consume only the resulting sheets.
+// Browser-side authoring pass. The game consumes only the resulting sheets.
 export async function renderMotion(sources) {
   const art={};
   await Promise.all(Object.entries(sources).map(async ([id,url])=>{
